@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"sync"
 )
 
 // levelConfig is one level of levels/levels.json.
@@ -30,16 +31,62 @@ type config struct {
 // level is a generated level.
 type level struct {
 	cfg      levelConfig
+	feat     features
 	seed     int64
 	start    *state
-	rate     float64
+	rate     float64 // random play wins
+	greedy   float64 // greedy play wins
 	solution []int
 }
 
 const (
 	playouts = 200
-	tries    = 150
+	tries    = 300
 )
+
+// The tips the C64 program shows when a level brings something new.
+const (
+	tipNone = iota
+	tipHidden
+	tipStones
+	tipFourSlots
+	tipLock
+	tipThreeSlots
+)
+
+// features are what a level brings into play, by its number: the elements
+// come in one by one, each with a tip where it first appears.
+type features struct {
+	slots  int
+	hidden bool
+	stones int
+	lock   bool
+	tip    int
+}
+
+func featuresOf(number int) features {
+	f := features{slots: slotCount}
+	if number >= 11 {
+		f.hidden = true
+	}
+	switch {
+	case number >= 31:
+		f.stones = 7
+	case number >= 21:
+		f.stones = 5
+	case number >= 16:
+		f.stones = 3
+	}
+	switch {
+	case number >= 31:
+		f.slots = 3
+	case number >= 21:
+		f.slots = 4
+	}
+	f.lock = number >= 26
+	f.tip = map[int]int{11: tipHidden, 16: tipStones, 21: tipFourSlots, 26: tipLock, 31: tipThreeSlots}[number]
+	return f
+}
 
 var errTooManyBoxes = errors.New("the boxes do not fit in the tower")
 
@@ -55,38 +102,45 @@ func readConfig(path string) (config, error) {
 	return cfg, nil
 }
 
-// target is the band of random-play win rates a level aims at, by its number
-// (1-based): the first levels can be played in any order, the last ones
-// rarely by chance.
+// target is the band of greedy-play win rates a level aims at, by its number
+// (1-based). The greedy player always sends a box that has a free block of
+// its colour when there is one, so it plays the obvious move: the first
+// levels can be won that way, the last ones only by thinking ahead.
 func target(number int) (lo, hi float64) {
 	switch {
 	case number <= 5:
 		return 0.9, 1
 	case number <= 10:
-		return 0.6, 1
+		return 0.6, 0.95
 	case number <= 20:
-		return 0.25, 0.8
+		return 0.3, 0.75
 	case number <= 30:
-		return 0.08, 0.5
+		return 0.1, 0.5
 	default:
-		return 0.01, 0.25
+		return 0.02, 0.3
 	}
 }
 
 func generate(root string, cfg config) ([]level, error) {
-	levels := make([]level, 0, len(cfg.Levels))
+	levels := make([]level, len(cfg.Levels))
+	errs := make([]error, len(cfg.Levels))
+	var wg sync.WaitGroup
 	for i, lc := range cfg.Levels {
 		picture, err := readPicture(filepath.Join(root, "gfx", lc.Picture+".bin"))
 		if err != nil {
 			return nil, err
 		}
-		lv, err := generateLevel(i+1, lc, picture)
-		if err != nil {
-			return nil, fmt.Errorf("level %d (%s): %w", i+1, lc.Name, err)
-		}
-		levels = append(levels, lv)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			levels[i], errs[i] = generateLevel(i+1, lc, picture)
+			if errs[i] != nil {
+				errs[i] = fmt.Errorf("level %d (%s): %w", i+1, lc.Name, errs[i])
+			}
+		}()
 	}
-	return levels, nil
+	wg.Wait()
+	return levels, errors.Join(errs...)
 }
 
 // mix is how evenly a level's heap spreads the colours, by its number.
@@ -95,23 +149,39 @@ func mix(number int, lc levelConfig) float64 {
 		return *lc.Mix
 	}
 	switch {
-	case number <= 10:
+	case number <= 5:
 		return 1
+	case number <= 10:
+		return 0.6
 	case number <= 20:
-		return 0.5
+		return 0.4
 	case number <= 30:
-		return 0.3
+		return 0.25
 	default:
 		return 0.15
 	}
 }
 
+// mixScale layers the heap more strongly the longer no seed hits the band:
+// the first third of the tries with the level's mix, then at 60%, then 30%.
+func mixScale(try int64) float64 {
+	switch {
+	case try < tries/3:
+		return 1
+	case try < 2*tries/3:
+		return 0.6
+	default:
+		return 0.3
+	}
+}
+
 func generateLevel(number int, lc levelConfig, picture [heapCells]byte) (level, error) {
 	lo, hi := target(number)
+	feat := featuresOf(number)
 	best := level{rate: -1}
 	bestDistance := math.Inf(1)
 	for seed := lc.Seed; seed < lc.Seed+tries; seed++ {
-		start, err := build(lc, picture, seed, mix(number, lc))
+		start, err := build(lc, picture, seed, mix(number, lc)*mixScale(seed-lc.Seed), feat)
 		if errors.Is(err, errTooManyBoxes) {
 			return level{}, err
 		}
@@ -122,15 +192,16 @@ func generateLevel(number int, lc levelConfig, picture [heapCells]byte) (level, 
 		if solution == nil {
 			continue
 		}
-		rate := winRate(start, playouts, rand.New(rand.NewSource(seed)))
+		greedy := winRate(start, playouts, rand.New(rand.NewSource(seed)), greedyPick)
 		distance := 0.0
-		if rate < lo {
-			distance = lo - rate
-		} else if rate > hi {
-			distance = rate - hi
+		if greedy < lo {
+			distance = lo - greedy
+		} else if greedy > hi {
+			distance = greedy - hi
 		}
 		if distance < bestDistance {
-			best = level{cfg: lc, seed: seed, start: start, rate: rate, solution: solution}
+			rate := winRate(start, playouts, rand.New(rand.NewSource(seed)), randomPick)
+			best = level{cfg: lc, feat: feat, seed: seed, start: start, rate: rate, greedy: greedy, solution: solution}
 			bestDistance = distance
 		}
 		if distance == 0 {
@@ -144,12 +215,14 @@ func generateLevel(number int, lc levelConfig, picture [heapCells]byte) (level, 
 }
 
 // build lays out a level from a seed: the heap filled from the bottom row up
-// with the picture's blocks shuffled, the blocks of every colour split into
-// boxes, an order of the boxes that wins, and the boxes dealt into the
-// columns so that this order can be picked.
-func build(lc levelConfig, picture [heapCells]byte, seed int64, mix float64) (*state, error) {
+// with the picture's blocks shuffled and the stones among them, the blocks of
+// every colour split into boxes, an order of the boxes that wins, the boxes
+// dealt into the columns so that this order can be picked, and the lock on
+// the column picked last first, opened by a block carried before.
+func build(lc levelConfig, picture [heapCells]byte, seed int64, mix float64, feat features) (*state, error) {
 	rng := rand.New(rand.NewSource(seed))
-	s := &state{picture: picture}
+	s := newState(picture, feat.slots)
+	s.hidden = feat.hidden
 	var blocks []byte
 	counts := map[byte]int{}
 	for _, c := range picture {
@@ -160,8 +233,8 @@ func build(lc levelConfig, picture [heapCells]byte, seed int64, mix float64) (*s
 	}
 	rng.Shuffle(len(blocks), func(i, j int) { blocks[i], blocks[j] = blocks[j], blocks[i] })
 	layer(blocks, mix, rng)
-	fillHeap(s, blocks, rng)
 	s.blocks = len(blocks)
+	fillHeap(s, withStones(blocks, feat.stones, rng), rng)
 
 	boxes := splitBoxes(counts, lc.Box)
 	if len(boxes) > lc.Columns*maxHeight {
@@ -171,8 +244,64 @@ func build(lc levelConfig, picture [heapCells]byte, seed int64, mix float64) (*s
 	if !ok {
 		return nil, errors.New("no winning order")
 	}
-	s.cols = deal(order, lc.Columns, rng)
+	var picks []int
+	s.cols, picks = deal(order, lc.Columns, rng)
+	if feat.lock {
+		if !lock(s, picks, rng) {
+			return nil, errors.New("no column to lock")
+		}
+	}
 	return s, nil
+}
+
+// withStones puts n stones among the blocks, above the bottom row, as far as
+// the heap has room.
+func withStones(blocks []byte, n int, rng *rand.Rand) []byte {
+	n = min(n, heapCells-len(blocks))
+	cells := append([]byte(nil), blocks...)
+	for range n {
+		at := heapW
+		if len(cells) > heapW {
+			at += rng.Intn(len(cells) - heapW + 1)
+		}
+		cells = append(cells[:at], append([]byte{stone}, cells[at:]...)...)
+	}
+	return cells
+}
+
+// lock locks the column whose first box the winning picks take last, and
+// makes a block carried in the second half before it the key.
+func lock(s *state, picks []int, rng *rand.Rand) bool {
+	first := map[int]int{}
+	for i, col := range picks {
+		if _, ok := first[col]; !ok {
+			first[col] = i
+		}
+	}
+	col, at := none, 0
+	for c, i := range first {
+		if i > at || i == at && c < col {
+			col, at = c, i
+		}
+	}
+	if at < 2 {
+		return false
+	}
+	play := s.clone()
+	var carried []int
+	for i, c := range picks[:at] {
+		for _, t := range play.pick(c) {
+			if i >= at/2 {
+				carried = append(carried, t.from)
+			}
+		}
+	}
+	if len(carried) == 0 {
+		return false
+	}
+	s.lockCol = col
+	s.keyCell = carried[rng.Intn(len(carried))]
+	return true
 }
 
 // layer sorts the shuffled blocks into rough colour layers: every colour gets
@@ -257,7 +386,7 @@ func splitBoxes(counts map[byte]int, size int) []box {
 }
 
 func winningOrder(start *state, boxes []box, rng *rand.Rand) ([]box, bool) {
-	for range 200 {
+	for range 400 {
 		s := start.clone()
 		s.cols = make([][]box, len(boxes))
 		for i, b := range boxes {
@@ -293,8 +422,11 @@ func choose(s *state, rng *rand.Rand) int {
 	return legal[rng.Intn(len(legal))]
 }
 
-func deal(order []box, columns int, rng *rand.Rand) [][]box {
+// deal puts the boxes into the columns so that the order can be picked, and
+// returns the columns to pick in that order.
+func deal(order []box, columns int, rng *rand.Rand) ([][]box, []int) {
 	cols := make([][]box, columns)
+	picks := make([]int, len(order))
 	for i := len(order) - 1; i >= 0; i-- {
 		var open []int
 		for c := range cols {
@@ -304,6 +436,7 @@ func deal(order []box, columns int, rng *rand.Rand) [][]box {
 		}
 		c := open[rng.Intn(len(open))]
 		cols[c] = append(cols[c], order[i])
+		picks[i] = c
 	}
-	return cols
+	return cols, picks
 }

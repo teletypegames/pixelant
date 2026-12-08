@@ -40,9 +40,33 @@ func solve(s *state) []int {
 	return path
 }
 
-// winRate plays the level n times with random legal picks and returns the
-// share of wins.
-func winRate(s *state, n int, rng *rand.Rand) float64 {
+// A player picks a column from the legal ones.
+type player func(s *state, legal []int, rng *rand.Rand) int
+
+// randomPick picks any legal column.
+func randomPick(_ *state, legal []int, rng *rand.Rand) int {
+	return legal[rng.Intn(len(legal))]
+}
+
+// greedyPick picks a column whose top box has a free block of its colour
+// when there is one, any legal column otherwise: the obvious move.
+func greedyPick(s *state, legal []int, rng *rand.Rand) int {
+	var useful []int
+	for _, col := range legal {
+		top := s.cols[col][len(s.cols[col])-1]
+		if s.firstFree(top.colour) >= 0 {
+			useful = append(useful, col)
+		}
+	}
+	if len(useful) > 0 {
+		return useful[rng.Intn(len(useful))]
+	}
+	return randomPick(s, legal, rng)
+}
+
+// winRate plays the level n times with a player and returns the share of
+// wins.
+func winRate(s *state, n int, rng *rand.Rand, p player) float64 {
 	wins := 0
 	for range n {
 		cur := s.clone()
@@ -53,7 +77,7 @@ func winRate(s *state, n int, rng *rand.Rand) float64 {
 					legal = append(legal, col)
 				}
 			}
-			cur.pick(legal[rng.Intn(len(legal))])
+			cur.pick(p(cur, legal, rng))
 		}
 		if cur.outcome() == won {
 			wins++

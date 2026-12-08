@@ -3,8 +3,8 @@ package main
 // The rules of PixelAnt, the same as the C64 program's sim.asm: a heap of
 // coloured blocks, a tower of ant boxes in columns and five slots.
 //
-// The heap is 16x12 cells, row 0 at the top. A cell holds 0 (empty) or a C64
-// colour 1-15. The ants come from below: a block is free when it is in the
+// The heap is 16x12 cells, row 0 at the top. A cell holds 0 (empty), a C64
+// colour 1-15 or a stone (16), which no ant carries. The ants come from below: a block is free when it is in the
 // bottom row, or when one of its four neighbours is an empty cell the ants
 // reach from the bottom edge through empty cells (an open cell). The top of
 // the heap is not open until a tunnel breaks through.
@@ -15,6 +15,10 @@ package main
 // (rows from the bottom up, columns from the left), the block goes to the
 // first empty nest cell of that colour in the picture (row by row), the box
 // loses one ant, and a box without ants leaves its slot.
+//
+// A level may use fewer than five slots, and may lock one column of the tower
+// until the ants carry away the key block (a block of the heap); hidden boxes
+// only change what the player sees, not the rules.
 
 const (
 	heapW     = 16
@@ -23,6 +27,8 @@ const (
 	slotCount = 5
 	maxCols   = 6
 	maxHeight = 5
+	stone     = 16
+	none      = -1
 )
 
 // box is one ant box: its colour and how many ants it holds.
@@ -45,6 +51,10 @@ type state struct {
 	cols    [][]box // bottom first
 	slots   [slotCount]box
 	blocks  int
+	nslots  int
+	lockCol int
+	keyCell int
+	hidden  bool
 }
 
 // outcome of a state after a move.
@@ -53,6 +63,11 @@ const (
 	won
 	lost
 )
+
+// newState is an empty level with n slots, no lock and no key.
+func newState(picture [heapCells]byte, n int) *state {
+	return &state{picture: picture, nslots: n, lockCol: none, keyCell: none}
+}
 
 func (s *state) clone() *state {
 	c := *s
@@ -131,7 +146,7 @@ func (s *state) nestTarget(colour byte) int {
 }
 
 func (s *state) freeSlot() int {
-	for i, b := range s.slots {
+	for i, b := range s.slots[:s.nslots] {
 		if b.ants == 0 {
 			return i
 		}
@@ -139,9 +154,10 @@ func (s *state) freeSlot() int {
 	return -1
 }
 
-// canPick tells whether column col has a box and a slot is empty.
+// canPick tells whether column col has a box, is not locked and a slot is
+// empty.
 func (s *state) canPick(col int) bool {
-	return col < len(s.cols) && len(s.cols[col]) > 0 && s.freeSlot() >= 0
+	return col < len(s.cols) && col != s.lockCol && len(s.cols[col]) > 0 && s.freeSlot() >= 0
 }
 
 // pick plays column col and returns the blocks carried. It does nothing when
@@ -171,6 +187,9 @@ func (s *state) settle() []transfer {
 				continue
 			}
 			to := s.nestTarget(b.colour)
+			if from == s.keyCell {
+				s.lockCol = none
+			}
 			s.heap[from] = 0
 			s.nest[to] = b.colour
 			s.blocks--
@@ -187,9 +206,11 @@ func (s *state) settle() []transfer {
 	}
 }
 
-func (s *state) towerEmpty() bool {
-	for _, col := range s.cols {
-		if len(col) > 0 {
+// stuck tells whether no column can be picked: every slot is busy, or the
+// boxes left are all in the locked column.
+func (s *state) stuck() bool {
+	for col := range s.cols {
+		if s.canPick(col) {
 			return false
 		}
 	}
@@ -201,7 +222,7 @@ func (s *state) outcome() int {
 	if s.blocks == 0 {
 		return won
 	}
-	if s.freeSlot() < 0 || s.towerEmpty() {
+	if s.stuck() {
 		return lost
 	}
 	return playing
@@ -209,8 +230,9 @@ func (s *state) outcome() int {
 
 // key identifies a state for the solver's memo.
 func (s *state) key() string {
-	k := make([]byte, 0, heapCells+maxCols+2*slotCount)
+	k := make([]byte, 0, heapCells+maxCols+2*slotCount+1)
 	k = append(k, s.heap[:]...)
+	k = append(k, byte(s.lockCol))
 	for _, col := range s.cols {
 		k = append(k, byte(len(col)))
 	}

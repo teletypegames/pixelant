@@ -2,7 +2,9 @@
 ;
 ; A level record (levels/levels.asm): the picture's address, the name (16
 ; screen codes), the column count, six columns of a height and five boxes
-; (colour << 4 | ants, bottom first), the heap (two cells a byte). The picture
+; (colour << 4 | ants, bottom first), the heap (two cells a byte), the slot
+; count, the flags, the locked column, the key cell, the tip, the stone count
+; and the stones' cells. The picture
 ; is WarpEngine Paint's packed hires export: the cell dictionary, then the
 ; run-length packed tables of 1000 dictionary indexes and 1000 colour pairs;
 ; a cell's colour is its pair's high nibble.
@@ -11,6 +13,7 @@ LV_NAME     = 2
 LV_COLS     = 18
 LV_COLUMNS  = 19
 LV_HEAP     = 55
+LV_EXTRA    = LV_HEAP + 96
 NAME_LEN    = 16
 PAIRS       = UNPACK + 1000
 
@@ -68,12 +71,40 @@ load_level
         inx
         cpx #HEAP_CELLS
         bne -
-        ldx #0
+        ldy #LV_EXTRA
+        lda (ptr4),y
+        sta nslots
+        iny
+        lda (ptr4),y
+        sta lv_flags
+        iny
+        lda (ptr4),y
+        sta lock_col
+        iny
+        lda (ptr4),y
+        sta key_cell
+        iny
+        lda (ptr4),y
+        sta tip
+        iny
+        lda (ptr4),y                    ; the stones
+        beq ++
+        sta tmp2
+-       iny
+        lda (ptr4),y
+        tax
+        lda #STONE
+        sta HEAP,x
+        dec tmp2
+        bne -
+++      ldx #0
         stx blocks
 -       lda #0
         sta NEST,x
         sta LOOSE,x
         lda HEAP,x
+        beq +
+        cmp #STONE
         beq +
         inc blocks
 +       inx

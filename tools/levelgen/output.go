@@ -13,7 +13,9 @@ import (
 // A level record: the picture's address (word), the name (16 screen codes,
 // padded with spaces), the column count, six columns of a height and five
 // boxes (colour << 4 | ants, bottom first), the heap (192 cells, two a byte,
-// the first in the high nibble).
+// the first in the high nibble, a stone as 0), the slot count, the flags (bit
+// 0: hidden boxes), the locked column and the key cell ($ff: none), the tip
+// (0: none), the stone count and the stones' cells.
 
 const (
 	nameLength = 16
@@ -39,7 +41,7 @@ func levelsAsm(levels []level) string {
 		fmt.Fprintf(&b, "    !scr \"%s\" ; levels %d-%d\n", strings.ToLower(pw), g*groupSize+1, min((g+1)*groupSize, len(levels)))
 	}
 	for i, lv := range levels {
-		fmt.Fprintf(&b, "\nlevel%02d ; seed %d, random play wins %.0f%%\n", i+1, lv.seed, lv.rate*100)
+		fmt.Fprintf(&b, "\nlevel%02d ; seed %d, greedy play wins %.0f%%, random play %.0f%%\n", i+1, lv.seed, lv.greedy*100, lv.rate*100)
 		fmt.Fprintf(&b, "    !word %s\n", lv.cfg.Picture)
 		fmt.Fprintf(&b, "    !scr \"%-*s\"\n", nameLength, lv.cfg.Name)
 		fmt.Fprintf(&b, "    !byte %d\n", len(lv.start.cols))
@@ -58,14 +60,27 @@ func levelsAsm(levels []level) string {
 			}
 			fmt.Fprintf(&b, "    !byte %s\n", strings.Join(row, ", "))
 		}
+		var stones []string
 		for r := range heapH {
 			var row []string
 			for c := 0; c < heapW; c += 2 {
 				i := r*heapW + c
-				row = append(row, fmt.Sprintf("$%02x", lv.start.heap[i]<<4|lv.start.heap[i+1]))
+				row = append(row, fmt.Sprintf("$%02x", block(lv.start.heap[i])<<4|block(lv.start.heap[i+1])))
 			}
 			fmt.Fprintf(&b, "    !byte %s\n", strings.Join(row, ", "))
 		}
+		for i, c := range lv.start.heap {
+			if c == stone {
+				stones = append(stones, fmt.Sprintf("%d", i))
+			}
+		}
+		flags := 0
+		if lv.start.hidden {
+			flags |= 1
+		}
+		fmt.Fprintf(&b, "    !byte %d, %d, %s, %s, %d ; slots, flags, locked column, key cell, tip\n",
+			lv.start.nslots, flags, orNone(lv.start.lockCol), orNone(lv.start.keyCell), lv.feat.tip)
+		fmt.Fprintf(&b, "    !byte %s ; stones\n", strings.Join(append([]string{fmt.Sprintf("%d", len(stones))}, stones...), ", "))
 	}
 	b.WriteString("\n")
 	seen := map[string]bool{}
@@ -77,6 +92,22 @@ func levelsAsm(levels []level) string {
 		fmt.Fprintf(&b, "%s !binary \"gfx/%s.bin\"\n", lv.cfg.Picture, lv.cfg.Picture)
 	}
 	return b.String()
+}
+
+// block is a heap cell as the record packs it: a stone is a 0, its cell is in
+// the stone list.
+func block(c byte) byte {
+	if c == stone {
+		return 0
+	}
+	return c
+}
+
+func orNone(v int) string {
+	if v == none {
+		return "$ff"
+	}
+	return fmt.Sprintf("%d", v)
 }
 
 func solutionsAsm(levels []level) string {

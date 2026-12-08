@@ -8,6 +8,11 @@
 ; block of its colour (rows from the bottom up, columns from the left) to the
 ; first empty nest cell of that colour. Every block moved goes into the
 ; transfer queue for the ants to show.
+;
+; A stone (STONE) fills a cell and is never carried. A level may use fewer
+; slots (nslots) and lock one column (lock_col) until the key block (key_cell)
+; is carried away; with every slot busy or only the locked column left the
+; colony stops.
 
 OUT_PLAYING = 0
 OUT_WON     = 1
@@ -169,7 +174,7 @@ free_slot
 -       lda slotn,y
         beq +
         iny
-        cpy #SLOTS
+        cpy nslots
         bne -
         clc
         rts
@@ -179,6 +184,8 @@ free_slot
 ; pick: plays column A; C clear when the move is not allowed
 pick
         sta tmp1
+        cmp lock_col
+        beq pick_fail
         tax
         lda colh,x
         beq pick_fail
@@ -216,11 +223,13 @@ pick_fail
 dig
         tax
         lda spade_left
-        beq pick_fail
+        beq dig_fail
         lda HEAP,x
-        beq pick_fail
+        beq dig_fail
+        cmp #STONE
+        beq dig_fail
         jsr is_free
-        bcs pick_fail
+        bcs dig_fail
         stx tmp1
         jsr save_undo
         ldx tmp1
@@ -229,6 +238,9 @@ dig
         dec spade_left
         jsr settle
         sec
+        rts
+dig_fail
+        clc
         rts
 
 ; settle: the slots work in rounds until a round moves nothing
@@ -244,7 +256,11 @@ settle_slot
         jsr first_free
         bcc settle_next
         stx st_from
-        lda #0
+        cpx key_cell
+        bne +
+        lda #NONE
+        sta lock_col
++       lda #0
         sta LOOSE,x
         jsr reachable
         lda #0
@@ -280,8 +296,9 @@ settle_next
         cmp #SLOTS
         bne settle_slot
         lda progress
-        bne settle
-        rts
+        beq +
+        jmp settle
++       rts
 
 ; outcome: A = OUT_WON, OUT_LOST or OUT_PLAYING
 outcome
@@ -290,15 +307,19 @@ outcome
         lda #OUT_WON
         rts
 +       jsr free_slot
-        bcc ++
+        bcc out_lost
         ldx #MAX_COLS-1
 -       lda colh,x
-        bne +
-        dex
+        beq +
+        cpx lock_col
+        bne out_playing
++       dex
         bpl -
-++      lda #OUT_LOST
+out_lost
+        lda #OUT_LOST
         rts
-+       lda #OUT_PLAYING
+out_playing
+        lda #OUT_PLAYING
         rts
 
 ; save_undo: keeps the state before a move

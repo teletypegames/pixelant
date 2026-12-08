@@ -24,6 +24,10 @@ start_level     !byte 0
 maxdone         !byte 0
 level_name      !fill NAME_LEN + 1, 0
 ncols           !byte 0
+nslots          !byte 0
+lv_flags        !byte 0
+key_cell        !byte 0
+tip             !byte 0
 cursor          !byte 0
 undo_left       !byte 0
 undo_saved      !byte 0
@@ -46,6 +50,7 @@ colh            !fill MAX_COLS, 0
 tbox            !fill MAX_COLS * MAX_HEIGHT, 0
 blocks          !byte 0
 spade_left      !byte 0
+lock_col        !byte 0
 sim_state_end
 
 vslotc          !fill SLOTS, 0

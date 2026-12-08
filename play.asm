@@ -123,7 +123,13 @@ play_send
         jsr sfx
         jsr draw_slots
         jsr draw_tower
-        clc
+        jsr draw_cursor
+        lda tip
+        beq +
+        lda #0
+        sta tip
+        jsr draw_hint
++       clc
         rts
 play_buzz
         lda #SFX_BUZZ
@@ -305,15 +311,30 @@ clear_hint
         bpl -
         rts
 
+; draw_hint: the keys, or the level's tip until the first box goes out
 draw_hint
         jsr clear_hint
-        lda #<txt_hint
+        ldx tip
+        beq +
+        lda tip_lo-1,x
+        ldy tip_hi-1,x
+        tax
+        tya
+        jsr set_text_ax
+        lda #LGREEN
+        bne ++
++       lda #<txt_hint
         ldx #>txt_hint
         jsr set_text
         lda #GREY
-        sta text_col
+++      sta text_col
         ldy #HINT_ROW
         jmp print_centre
+
+set_text_ax
+        stx ptr3
+        sta ptr3+1
+        rts
 
 ; draw_board: the whole play screen
 draw_board
@@ -405,15 +426,27 @@ draw_hud
 draw_heap_cell
         lda HEAP,x
         sta tmp2
+        beq hc_space
+        cmp #STONE
+        bne +
+        lda #GREY
+        sta tmp2
+        lda #CH_STONE
+        bne hc_put
++       cpx key_cell
+        bne +
+        lda #CH_KEY
+        bne hc_put
++       lda LOOSE,x
         beq +
-        lda LOOSE,x
-        beq ++
         lda #CH_LOOSE
-        bne +++
-++      lda #CH_BLOCK
-        bne +++
-+       lda #CH_SPACE
-+++     sta tmp1
+        bne hc_put
++       lda #CH_BLOCK
+        bne hc_put
+hc_space
+        lda #CH_SPACE
+hc_put
+        sta tmp1
         lda tmp2
 ; draw_cell_as: character tmp1 in colour A at heap cell X (X kept)
 draw_cell_as
@@ -489,13 +522,25 @@ draw_slots
         bpl -
         rts
 
-; draw_slot: slot Y as the ants show it
+; draw_slot: slot Y as the ants show it; a slot the level does not use is closed
 draw_slot
         sty tmp5
         lda slot_col,y
         tax
         ldy #SLOT_ROW
         jsr set_pos
+        ldy tmp5
+        cpy nslots
+        bcc slot_open
+        ldy #3
+-       lda slot_closed,y
+        sta (ptr1),y
+        lda #DGREY
+        sta (ptr2),y
+        dey
+        bpl -
+        rts
+slot_open
         ldy #0
         lda #CH_SLOTL
         sta (ptr1),y
@@ -573,6 +618,22 @@ tower_box
         sta (ptr1),y
         lda #WHITE
         sta (ptr2),y
+        lda lv_flags                    ; a hidden box below the top: grey, ?
+        and #FLAG_HIDDEN
+        beq tower_next
+        ldx tmp5
+        ldy tmp4
+        iny
+        tya
+        cmp colh,x
+        bcs tower_next
+        ldy #0
+        lda #DGREY
+        sta (ptr2),y
+        iny
+        sta (ptr2),y
+        lda #CH_QUESTION
+        sta (ptr1),y
         jmp tower_next
 tower_empty
         ldy #0
@@ -609,17 +670,25 @@ draw_cursor
         lda #YELLOW
         sta (ptr2),y
         iny
-        txa
+        cpx lock_col
+        bne +
+        lda #CH_LOCK
+        sta (ptr1),y
+        lda #YELLOW
+        sta (ptr2),y
+        bne ++
++       txa
         clc
         adc #'1' - '0' + CH_ZERO
         sta (ptr1),y
         lda #GREY
         sta (ptr2),y
-        inx
+++      inx
         cpx ncols
         bne -
         rts
 
+slot_closed !byte CH_SLOTL, CH_LOOSE, CH_LOOSE, CH_SLOTR
 slot_col
 !for s, 0, SLOTS - 1 { !byte SLOT_X0 + s * 6 }
 tower_x

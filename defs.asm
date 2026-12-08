@@ -119,10 +119,17 @@ CH_UNDO     = 81
 CH_GROUND   = 82
 CH_HEART    = 83
 CH_STAR     = 84
+CH_STONE    = 85
+CH_KEY      = 86
+CH_LOCK     = 87
+CH_QUESTION = 63
 CH_ZERO     = 48
 CH_LOGO     = 128
 
 ; the board
+STONE       = $10                       ; a heap cell no ant carries
+NONE        = $ff                       ; no locked column, no key cell
+FLAG_HIDDEN = 1                         ; boxes below a column's top hide their colour
 HEAP_W      = 16
 HEAP_H      = 12
 HEAP_CELLS  = 192

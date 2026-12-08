@@ -4,6 +4,13 @@ txt_heap            !scr " heap ", 0
 txt_nest            !scr " nest ", 0
 txt_level           !scr "level", 0
 txt_hint            !scr "fire send  u undo  s dig  r restart", 0
+tip_lo  !byte <txt_tip1, <txt_tip2, <txt_tip3, <txt_tip4, <txt_tip5
+tip_hi  !byte >txt_tip1, >txt_tip2, >txt_tip3, >txt_tip4, >txt_tip5
+txt_tip1            !scr "grey boxes show their colour on top", 0
+txt_tip2            !scr "stones stay: the ants dig around", 0
+txt_tip3            !scr "only four slots from now on", 0
+txt_tip4            !scr "carry the key away to open the lock", 0
+txt_tip5            !scr "only three slots now: plan ahead", 0
 txt_spade_hint      !scr "dig: move, fire loosens a block", 0
 txt_complete        !scr "the picture is complete!", 0
 txt_stopped         !scr "the colony stopped!  r: again", 0
@@ -49,7 +56,7 @@ rules_texts
         !byte 3, 17, LRED
         !scr "no free block: the crew waits in", 0
         !byte 3, 18, LRED
-        !scr "its slot. five waiting crews and", 0
+        !scr "its slot. every slot waiting and", 0
         !byte 3, 19, LRED
         !scr "the colony stops.", 0
         !byte $ff
