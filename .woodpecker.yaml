@@ -1,0 +1,3 @@
+# One-line marker: the WarpEngine host serves the full pipeline. Preview it with:
+#   curl "https://teletypegames.org/build/config?platform=c64"
+platform: c64
