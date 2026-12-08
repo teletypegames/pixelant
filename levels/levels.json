@@ -1,0 +1,284 @@
+{
+  "levels": [
+    {
+      "picture": "pic_sun",
+      "name": "sun",
+      "columns": 4,
+      "box": 9,
+      "seed": 1000
+    },
+    {
+      "picture": "pic_umbrella",
+      "name": "umbrella",
+      "columns": 4,
+      "box": 9,
+      "seed": 2000
+    },
+    {
+      "picture": "pic_cactus",
+      "name": "cactus",
+      "columns": 4,
+      "box": 9,
+      "seed": 3000
+    },
+    {
+      "picture": "pic_joystick",
+      "name": "joystick",
+      "columns": 4,
+      "box": 9,
+      "seed": 4000
+    },
+    {
+      "picture": "pic_fish",
+      "name": "fish",
+      "columns": 4,
+      "box": 9,
+      "seed": 5000
+    },
+    {
+      "picture": "pic_cherries",
+      "name": "cherries",
+      "columns": 4,
+      "box": 9,
+      "seed": 6000
+    },
+    {
+      "picture": "pic_flower",
+      "name": "flower",
+      "columns": 4,
+      "box": 9,
+      "seed": 7000
+    },
+    {
+      "picture": "pic_heart",
+      "name": "heart",
+      "columns": 5,
+      "box": 9,
+      "seed": 8000
+    },
+    {
+      "picture": "pic_ant",
+      "name": "ant",
+      "columns": 5,
+      "box": 9,
+      "seed": 9000
+    },
+    {
+      "picture": "pic_strawberry",
+      "name": "strawberry",
+      "columns": 5,
+      "box": 9,
+      "seed": 10000
+    },
+    {
+      "picture": "pic_leaf",
+      "name": "leaf",
+      "columns": 5,
+      "box": 8,
+      "seed": 11000
+    },
+    {
+      "picture": "pic_ghost",
+      "name": "ghost",
+      "columns": 5,
+      "box": 8,
+      "seed": 12000
+    },
+    {
+      "picture": "pic_tree",
+      "name": "tree",
+      "columns": 5,
+      "box": 8,
+      "seed": 13000
+    },
+    {
+      "picture": "pic_mushroom",
+      "name": "mushroom",
+      "columns": 5,
+      "box": 8,
+      "seed": 14000
+    },
+    {
+      "picture": "pic_snail",
+      "name": "snail",
+      "columns": 5,
+      "box": 8,
+      "seed": 15000
+    },
+    {
+      "picture": "pic_penguin",
+      "name": "penguin",
+      "columns": 5,
+      "box": 8,
+      "seed": 16000
+    },
+    {
+      "picture": "pic_cat",
+      "name": "cat",
+      "columns": 5,
+      "box": 8,
+      "seed": 17000
+    },
+    {
+      "picture": "pic_balloon",
+      "name": "balloon",
+      "columns": 5,
+      "box": 7,
+      "seed": 18000
+    },
+    {
+      "picture": "pic_rocket",
+      "name": "rocket",
+      "columns": 5,
+      "box": 7,
+      "seed": 19000
+    },
+    {
+      "picture": "pic_icecream",
+      "name": "ice cream",
+      "columns": 5,
+      "box": 7,
+      "seed": 20000
+    },
+    {
+      "picture": "pic_house",
+      "name": "house",
+      "columns": 6,
+      "box": 7,
+      "seed": 21000
+    },
+    {
+      "picture": "pic_butterfly",
+      "name": "butterfly",
+      "columns": 6,
+      "box": 7,
+      "seed": 22000
+    },
+    {
+      "picture": "pic_watermelon",
+      "name": "watermelon",
+      "columns": 6,
+      "box": 7,
+      "seed": 23000
+    },
+    {
+      "picture": "pic_robot",
+      "name": "robot",
+      "columns": 6,
+      "box": 7,
+      "seed": 24000
+    },
+    {
+      "picture": "pic_apple",
+      "name": "apple",
+      "columns": 6,
+      "box": 8,
+      "seed": 25000
+    },
+    {
+      "picture": "pic_bee",
+      "name": "bee",
+      "columns": 6,
+      "box": 7,
+      "seed": 26000
+    },
+    {
+      "picture": "pic_boat",
+      "name": "boat",
+      "columns": 6,
+      "box": 7,
+      "seed": 27000
+    },
+    {
+      "picture": "pic_crown",
+      "name": "crown",
+      "columns": 6,
+      "box": 7,
+      "seed": 28000
+    },
+    {
+      "picture": "pic_snowman",
+      "name": "snowman",
+      "columns": 6,
+      "box": 7,
+      "seed": 29000
+    },
+    {
+      "picture": "pic_castle",
+      "name": "castle",
+      "columns": 6,
+      "box": 8,
+      "seed": 30000
+    },
+    {
+      "picture": "pic_anthill",
+      "name": "the anthill",
+      "columns": 6,
+      "box": 7,
+      "seed": 31000
+    },
+    {
+      "picture": "pic_car",
+      "name": "car",
+      "columns": 6,
+      "box": 7,
+      "seed": 32000
+    },
+    {
+      "picture": "pic_frog",
+      "name": "frog",
+      "columns": 6,
+      "box": 7,
+      "seed": 33000
+    },
+    {
+      "picture": "pic_owl",
+      "name": "owl",
+      "columns": 6,
+      "box": 6,
+      "seed": 34000
+    },
+    {
+      "picture": "pic_duck",
+      "name": "duck",
+      "columns": 6,
+      "box": 6,
+      "seed": 35000
+    },
+    {
+      "picture": "pic_parrot",
+      "name": "parrot",
+      "columns": 6,
+      "box": 6,
+      "seed": 36000
+    },
+    {
+      "picture": "pic_cake",
+      "name": "cake",
+      "columns": 6,
+      "box": 7,
+      "seed": 37000
+    },
+    {
+      "picture": "pic_sunset",
+      "name": "sunset",
+      "columns": 6,
+      "box": 9,
+      "seed": 38000
+    },
+    {
+      "picture": "pic_computer",
+      "name": "computer",
+      "columns": 6,
+      "box": 7,
+      "seed": 39000
+    },
+    {
+      "picture": "pic_lighthouse",
+      "name": "lighthouse",
+      "columns": 6,
+      "box": 9,
+      "seed": 40000
+    }
+  ]
+}

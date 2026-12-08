@@ -7,7 +7,8 @@ PROJECT = pixelant
 ASM    = acme
 EMU    = x64sc
 SRC    = main.asm
-SRCS   = $(wildcard *.asm) $(wildcard gfx/*.asm)
+SRCS   = $(wildcard *.asm) $(wildcard gfx/*.asm) $(wildcard gfx/*.bin) $(wildcard levels/*.asm)
+LEVELGEN = cd tools/levelgen && go run . -root ../..
 TARGET ?= $(PROJECT).prg
 
 METADATA = $(firstword $(wildcard we.metadata.json metadata.json) we.metadata.json)
@@ -40,12 +41,23 @@ run: build
 	$(EMU) $(TARGET)
 
 check: build
+	cd tools/levelgen && go test ./...
+	$(LEVELGEN) check
+
+# levels/levels.asm and levels/solutions.asm from levels/levels.json and the pictures (commit the result)
+levels:
+	$(LEVELGEN) generate
+
+# plays every level's solution in the emulator without ants; the last screen is selftest.png
+selftest:
+	$(ASM) -f cbm -DAUTOPLAY=1 -o $(PROJECT)-selftest.prg $(SRC)
+	$(EMU) -console -warp -autostartprgmode 1 -limitcycles 400000000 -exitscreenshot selftest.png $(PROJECT)-selftest.prg >/dev/null 2>&1 || true
 
 clean:
-	rm -f $(TARGET) $(PROJECT)-*.prg $(PROJECT)-*.metadata.json $(VERSION_FILE)
+	rm -f $(TARGET) selftest.png $(PROJECT)-*.prg $(PROJECT)-*.metadata.json $(VERSION_FILE)
 
 rebuild: clean build
 
 rebuildrun: clean build run
 
-.PHONY: all deps build run check clean rebuild rebuildrun
+.PHONY: all deps build run check levels selftest clean rebuild rebuildrun

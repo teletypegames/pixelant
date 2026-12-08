@@ -5,5 +5,5 @@
   "desc": "A colour-sorting ant puzzle for the Commodore 64: send ant crews out of their boxes in the right order, carry every block from the heap to the nest and build the hidden pixel-art picture, with only five slots to spare.",
   "license": "MIT",
   "category": "game",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

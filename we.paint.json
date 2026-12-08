@@ -5,10 +5,179 @@
         "background": 0,
         "d022": 0,
         "d023": 0,
-        "d025": 0,
-        "d026": 0
+        "d025": 15,
+        "d026": 11
       }
     }
   },
-  "exports": {}
+  "exports": {
+    "assets_src/ant.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/ant.asm"
+    },
+    "assets_src/charset.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/charset.asm"
+    },
+    "assets_src/pic_ant.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_ant.bin"
+    },
+    "assets_src/pic_anthill.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_anthill.bin"
+    },
+    "assets_src/pic_apple.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_apple.bin"
+    },
+    "assets_src/pic_balloon.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_balloon.bin"
+    },
+    "assets_src/pic_bee.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_bee.bin"
+    },
+    "assets_src/pic_boat.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_boat.bin"
+    },
+    "assets_src/pic_butterfly.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_butterfly.bin"
+    },
+    "assets_src/pic_cactus.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_cactus.bin"
+    },
+    "assets_src/pic_cake.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_cake.bin"
+    },
+    "assets_src/pic_car.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_car.bin"
+    },
+    "assets_src/pic_castle.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_castle.bin"
+    },
+    "assets_src/pic_cat.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_cat.bin"
+    },
+    "assets_src/pic_cherries.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_cherries.bin"
+    },
+    "assets_src/pic_computer.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_computer.bin"
+    },
+    "assets_src/pic_crown.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_crown.bin"
+    },
+    "assets_src/pic_duck.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_duck.bin"
+    },
+    "assets_src/pic_fish.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_fish.bin"
+    },
+    "assets_src/pic_flower.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_flower.bin"
+    },
+    "assets_src/pic_frog.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_frog.bin"
+    },
+    "assets_src/pic_ghost.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_ghost.bin"
+    },
+    "assets_src/pic_heart.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_heart.bin"
+    },
+    "assets_src/pic_house.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_house.bin"
+    },
+    "assets_src/pic_icecream.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_icecream.bin"
+    },
+    "assets_src/pic_joystick.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_joystick.bin"
+    },
+    "assets_src/pic_leaf.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_leaf.bin"
+    },
+    "assets_src/pic_lighthouse.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_lighthouse.bin"
+    },
+    "assets_src/pic_mushroom.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_mushroom.bin"
+    },
+    "assets_src/pic_owl.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_owl.bin"
+    },
+    "assets_src/pic_parrot.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_parrot.bin"
+    },
+    "assets_src/pic_penguin.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_penguin.bin"
+    },
+    "assets_src/pic_robot.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_robot.bin"
+    },
+    "assets_src/pic_rocket.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_rocket.bin"
+    },
+    "assets_src/pic_snail.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_snail.bin"
+    },
+    "assets_src/pic_snowman.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_snowman.bin"
+    },
+    "assets_src/pic_strawberry.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_strawberry.bin"
+    },
+    "assets_src/pic_sun.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_sun.bin"
+    },
+    "assets_src/pic_sunset.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_sunset.bin"
+    },
+    "assets_src/pic_tree.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_tree.bin"
+    },
+    "assets_src/pic_umbrella.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_umbrella.bin"
+    },
+    "assets_src/pic_watermelon.aseprite": {
+      "wrapper": "bin",
+      "path": "gfx/pic_watermelon.bin"
+    }
+  }
 }

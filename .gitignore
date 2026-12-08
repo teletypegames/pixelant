@@ -3,3 +3,7 @@ build/
 *.zip
 .version
 *.prg
+*.lst
+*.sym
+selftest.png
+tools/levelgen/levelgen
