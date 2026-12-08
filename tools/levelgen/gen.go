@@ -64,27 +64,38 @@ type features struct {
 	tip    int
 }
 
+// The level where each element first appears.
+const (
+	firstStones     = 2
+	firstHidden     = 4
+	firstFourSlots  = 6
+	firstLock       = 9
+	firstThreeSlots = 14
+)
+
 func featuresOf(number int) features {
 	f := features{slots: slotCount}
-	if number >= 11 {
-		f.hidden = true
+	f.hidden = number >= firstHidden
+	switch {
+	case number >= 20:
+		f.stones = 14
+	case number >= firstStones:
+		f.stones = 12
 	}
 	switch {
-	case number >= 31:
-		f.stones = 7
-	case number >= 21:
-		f.stones = 5
-	case number >= 16:
-		f.stones = 3
-	}
-	switch {
-	case number >= 31:
+	case number >= firstThreeSlots:
 		f.slots = 3
-	case number >= 21:
+	case number >= firstFourSlots:
 		f.slots = 4
 	}
-	f.lock = number >= 26
-	f.tip = map[int]int{11: tipHidden, 16: tipStones, 21: tipFourSlots, 26: tipLock, 31: tipThreeSlots}[number]
+	f.lock = number >= firstLock
+	f.tip = map[int]int{
+		firstHidden:     tipHidden,
+		firstStones:     tipStones,
+		firstFourSlots:  tipFourSlots,
+		firstLock:       tipLock,
+		firstThreeSlots: tipThreeSlots,
+	}[number]
 	return f
 }
 
@@ -103,21 +114,25 @@ func readConfig(path string) (config, error) {
 }
 
 // target is the band of greedy-play win rates a level aims at, by its number
-// (1-based). The greedy player always sends a box that has a free block of
-// its colour when there is one, so it plays the obvious move: the first
-// levels can be won that way, the last ones only by thinking ahead.
-func target(number int) (lo, hi float64) {
+// (1-based), and the most random play may win. The greedy player always sends
+// a box that has a free block of its colour when there is one, so it plays
+// the obvious move: the first three levels can be won that way, the later
+// ones only by thinking ahead. Random play stands for a careless player: from
+// the second level on, carelessness loses.
+func target(number int) (lo, hi, random float64) {
 	switch {
-	case number <= 5:
-		return 0.9, 1
-	case number <= 10:
-		return 0.6, 0.95
-	case number <= 20:
-		return 0.3, 0.75
-	case number <= 30:
-		return 0.1, 0.5
+	case number == 1:
+		return 0.8, 1, 0.9
+	case number <= 3:
+		return 0.8, 1, 0.6
+	case number <= 7:
+		return 0.4, 0.8, 0.4
+	case number <= 15:
+		return 0.15, 0.5, 0.25
+	case number <= 25:
+		return 0.05, 0.35, 0.1
 	default:
-		return 0.02, 0.3
+		return 0.02, 0.25, 0.05
 	}
 }
 
@@ -149,34 +164,33 @@ func mix(number int, lc levelConfig) float64 {
 		return *lc.Mix
 	}
 	switch {
-	case number <= 5:
-		return 1
+	case number <= 3:
+		return 0.5
 	case number <= 10:
-		return 0.6
+		return 0.3
 	case number <= 20:
-		return 0.4
-	case number <= 30:
-		return 0.25
+		return 0.2
 	default:
 		return 0.15
 	}
 }
 
 // mixScale layers the heap more strongly the longer no seed hits the band:
-// the first third of the tries with the level's mix, then at 60%, then 30%.
+// the first third of the tries with the level's mix, then at half, then one
+// layer a colour.
 func mixScale(try int64) float64 {
 	switch {
 	case try < tries/3:
 		return 1
 	case try < 2*tries/3:
-		return 0.6
+		return 0.5
 	default:
-		return 0.3
+		return 0
 	}
 }
 
 func generateLevel(number int, lc levelConfig, picture [heapCells]byte) (level, error) {
-	lo, hi := target(number)
+	lo, hi, cap := target(number)
 	feat := featuresOf(number)
 	best := level{rate: -1}
 	bestDistance := math.Inf(1)
@@ -193,14 +207,14 @@ func generateLevel(number int, lc levelConfig, picture [heapCells]byte) (level, 
 			continue
 		}
 		greedy := winRate(start, playouts, rand.New(rand.NewSource(seed)), greedyPick)
-		distance := 0.0
+		rate := winRate(start, playouts, rand.New(rand.NewSource(seed)), randomPick)
+		distance := max(0, rate-cap)
 		if greedy < lo {
-			distance = lo - greedy
+			distance += lo - greedy
 		} else if greedy > hi {
-			distance = greedy - hi
+			distance += greedy - hi
 		}
 		if distance < bestDistance {
-			rate := winRate(start, playouts, rand.New(rand.NewSource(seed)), randomPick)
 			best = level{cfg: lc, feat: feat, seed: seed, start: start, rate: rate, greedy: greedy, solution: solution}
 			bestDistance = distance
 		}
@@ -232,9 +246,13 @@ func build(lc levelConfig, picture [heapCells]byte, seed int64, mix float64, fea
 		}
 	}
 	rng.Shuffle(len(blocks), func(i, j int) { blocks[i], blocks[j] = blocks[j], blocks[i] })
-	layer(blocks, mix, rng)
 	s.blocks = len(blocks)
-	fillHeap(s, withStones(blocks, feat.stones, rng), rng)
+	if feat.stones > 0 && rng.Intn(3) == 0 {
+		fillHeap(s, gate(blocks, counts, feat.stones, mix, rng), rng)
+	} else {
+		layer(blocks, mix, rng)
+		fillHeap(s, withStones(blocks, feat.stones, rng), rng)
+	}
 
 	boxes := splitBoxes(counts, lc.Box)
 	if len(boxes) > lc.Columns*maxHeight {
@@ -254,19 +272,63 @@ func build(lc levelConfig, picture [heapCells]byte, seed int64, mix float64, fea
 	return s, nil
 }
 
-// withStones puts n stones among the blocks, above the bottom row, as far as
-// the heap has room.
+// withStones puts n stones among the blocks, as far as the heap has room: a
+// random share of them in the bottom row, where they leave the ants only a
+// few ways in, the others above it.
 func withStones(blocks []byte, n int, rng *rand.Rand) []byte {
 	n = min(n, heapCells-len(blocks))
+	bottom := rng.Intn(min(n, heapW-2) + 1)
 	cells := append([]byte(nil), blocks...)
-	for range n {
-		at := heapW
-		if len(cells) > heapW {
-			at += rng.Intn(len(cells) - heapW + 1)
+	for i := range n {
+		at := rng.Intn(heapW - i%heapW)
+		if i >= bottom {
+			at = heapW
+			if len(cells) > heapW {
+				at += rng.Intn(len(cells) - heapW + 1)
+			}
 		}
 		cells = append(cells[:at], append([]byte{stone}, cells[at:]...)...)
 	}
 	return cells
+}
+
+// gate lays the bottom row out as stones with a few gaps, the gaps holding
+// the blocks of the smallest colour: until the ants carry those away, no other
+// colour is free. So even a picture of one main colour can be lost by sending
+// its boxes first. The other blocks are layered above it, and the stones left
+// go among them.
+func gate(blocks []byte, counts map[byte]int, stones int, mix float64, rng *rand.Rand) []byte {
+	small := byte(0)
+	for c := byte(1); c < 16; c++ {
+		if counts[c] > 0 && (small == 0 || counts[c] < counts[small]) {
+			small = c
+		}
+	}
+	gaps := min(counts[small], 5)
+	walls := heapW - gaps
+	if len(blocks)+walls > heapCells {
+		layer(blocks, mix, rng)
+		return withStones(blocks, stones, rng)
+	}
+	cells := make([]byte, 0, heapCells)
+	rest := make([]byte, 0, len(blocks))
+	for _, c := range blocks {
+		if c == small && len(cells) < gaps {
+			cells = append(cells, c)
+		} else {
+			rest = append(rest, c)
+		}
+	}
+	for range walls {
+		cells = append(cells, stone)
+	}
+	layer(rest, mix, rng)
+	above := append([]byte(nil), rest...)
+	for range max(0, min(stones-walls, heapCells-len(blocks)-walls)) {
+		at := rng.Intn(len(above) + 1)
+		above = append(above[:at], append([]byte{stone}, above[at:]...)...)
+	}
+	return append(cells, above...)
 }
 
 // lock locks the column whose first box the winning picks take last, and

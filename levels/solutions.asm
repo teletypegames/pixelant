@@ -81,43 +81,43 @@ solution_hi
     !byte >solution38
     !byte >solution39
     !byte >solution40
-solution01 !byte 0, 1, 1, 1, 1, 2, 3, $ff
-solution02 !byte 0, 0, 1, 1, 2, 3, 3, $ff
-solution03 !byte 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, $ff
-solution04 !byte 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, $ff
-solution05 !byte 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, $ff
-solution06 !byte 0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 3, $ff
-solution07 !byte 0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, $ff
-solution08 !byte 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, $ff
-solution09 !byte 0, 0, 0, 1, 2, 3, 3, 3, 4, $ff
-solution10 !byte 2, 2, 2, 3, 3, 3, 3, 3, 4, $ff
-solution11 !byte 0, 0, 1, 1, 1, 2, 2, 3, 4, $ff
-solution12 !byte 0, 0, 1, 1, 1, 2, 3, 3, 3, 4, $ff
-solution13 !byte 1, 1, 1, 1, 1, 2, 2, 2, 3, 4, 4, $ff
-solution14 !byte 0, 0, 0, 2, 2, 0, 0, 1, 1, 1, 1, 3, 3, 3, 3, $ff
-solution15 !byte 0, 0, 0, 1, 2, 2, 3, 3, 3, 4, $ff
-solution16 !byte 0, 0, 0, 0, 1, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, $ff
-solution17 !byte 0, 0, 0, 0, 0, 1, 1, 2, 3, 3, 3, 4, 4, $ff
-solution18 !byte 0, 1, 1, 4, 4, 2, 3, 3, 3, 3, 4, 4, 4, $ff
-solution19 !byte 1, 1, 1, 2, 2, 3, 3, 4, 4, $ff
-solution20 !byte 0, 0, 1, 4, 4, 1, 1, 1, 2, 3, 4, 4, 4, $ff
-solution21 !byte 0, 0, 0, 0, 0, 1, 2, 2, 4, 5, 2, 2, 2, 3, 3, 3, 4, 5, $ff
-solution22 !byte 0, 0, 0, 1, 2, 3, 3, 3, 4, 4, 4, 4, 2, 3, 4, 5, $ff
-solution23 !byte 0, 1, 1, 2, 2, 2, 3, 5, 5, 5, $ff
-solution24 !byte 0, 3, 3, 3, 3, 4, 5, 5, 0, 5, 5, 5, $ff
-solution25 !byte 0, 1, 1, 1, 3, 3, 3, 4, 5, 5, 0, 3, 3, 5, 5, $ff
-solution26 !byte 0, 0, 2, 2, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, $ff
-solution27 !byte 0, 0, 3, 3, 3, 3, 3, 4, 4, 2, 4, 4, $ff
-solution28 !byte 0, 0, 0, 1, 1, 1, 2, 2, 1, 2, 4, 4, 5, 5, $ff
-solution29 !byte 0, 0, 0, 1, 1, 1, 1, 2, 2, 1, 2, 3, 4, 4, 5, $ff
-solution30 !byte 0, 0, 0, 0, 4, 1, 1, 3, 3, 3, 5, 5, $ff
-solution31 !byte 1, 4, 4, 1, 3, 3, 3, 2, 4, $ff
-solution32 !byte 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 0, 0, 0, 1, 1, 2, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, $ff
-solution33 !byte 0, 0, 0, 1, 2, 2, 0, 1, 2, 2, 4, 4, 5, $ff
-solution34 !byte 2, 4, 5, 5, 5, 5, 0, 0, 1, 1, 1, 1, 3, 4, 4, 4, 4, $ff
-solution35 !byte 0, 0, 0, 1, 3, 3, 3, 4, 5, 1, 2, 3, 3, 4, 5, $ff
-solution36 !byte 0, 0, 3, 3, 4, 1, 1, 2, 4, 4, 5, $ff
-solution37 !byte 1, 2, 2, 2, 3, 3, 3, 4, 0, 0, 5, 5, $ff
-solution38 !byte 0, 0, 0, 1, 3, 3, 2, 2, 2, 3, 4, 5, 5, 5, $ff
-solution39 !byte 0, 1, 1, 2, 5, 5, 0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 4, 4, $ff
-solution40 !byte 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 5, 5, 3, 0, 0, 0, 0, 0, 4, 4, 5, $ff
+solution01 !byte 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, $ff
+solution02 !byte 0, 0, 1, 1, 1, 2, 3, $ff
+solution03 !byte 1, 1, 2, 2, 3, 3, 3, $ff
+solution04 !byte 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 3, $ff
+solution05 !byte 0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, $ff
+solution06 !byte 0, 0, 2, 2, 1, 1, 1, 2, 2, 2, 3, 3, $ff
+solution07 !byte 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 3, $ff
+solution08 !byte 0, 0, 1, 1, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 4, $ff
+solution09 !byte 1, 2, 4, 4, 2, 3, 3, 0, 4, $ff
+solution10 !byte 1, 1, 0, 1, 1, 2, 2, 4, 4, $ff
+solution11 !byte 0, 0, 2, 3, 4, 1, 1, 1, 4, $ff
+solution12 !byte 0, 0, 3, 3, 1, 1, 4, 2, 2, 4, $ff
+solution13 !byte 0, 0, 3, 3, 0, 0, 1, 1, 2, 3, 4, $ff
+solution14 !byte 0, 2, 2, 2, 0, 0, 0, 0, 2, 1, 1, 2, 3, 3, 4, $ff
+solution15 !byte 0, 0, 1, 2, 2, 2, 2, 3, 4, 4, $ff
+solution16 !byte 1, 1, 1, 0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 4, $ff
+solution17 !byte 1, 1, 1, 3, 1, 1, 0, 2, 2, 3, 4, 4, 4, $ff
+solution18 !byte 0, 0, 0, 1, 3, 1, 1, 1, 2, 3, 4, 4, 4, $ff
+solution19 !byte 0, 0, 4, 4, 4, 1, 2, 2, 3, $ff
+solution20 !byte 0, 3, 3, 0, 0, 1, 1, 3, 2, 2, 3, 4, 4, $ff
+solution21 !byte 0, 2, 2, 5, 0, 0, 0, 3, 4, 4, 1, 1, 1, 4, 4, 4, 5, 5, $ff
+solution22 !byte 0, 0, 0, 0, 1, 1, 1, 3, 3, 4, 2, 4, 4, 4, 4, 5, $ff
+solution23 !byte 2, 2, 5, 5, 3, 3, 3, 1, 4, 5, $ff
+solution24 !byte 1, 2, 2, 2, 3, 3, 4, 4, 0, 4, 4, 5, $ff
+solution25 !byte 0, 3, 3, 0, 2, 1, 2, 2, 2, 3, 4, 4, 4, 5, 5, $ff
+solution26 !byte 0, 0, 1, 2, 4, 5, 5, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, $ff
+solution27 !byte 1, 1, 4, 4, 0, 2, 3, 3, 3, 3, 4, 5, $ff
+solution28 !byte 0, 3, 5, 3, 3, 0, 0, 2, 1, 3, 5, 5, 5, 5, $ff
+solution29 !byte 0, 0, 1, 1, 3, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, $ff
+solution30 !byte 0, 0, 2, 0, 1, 1, 3, 3, 3, 3, 4, 5, $ff
+solution31 !byte 1, 3, 4, 2, 2, 5, 0, 5, 5, $ff
+solution32 !byte 1, 1, 1, 1, 5, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, $ff
+solution33 !byte 0, 0, 0, 0, 1, 0, 1, 1, 3, 3, 2, 4, 5, $ff
+solution34 !byte 0, 1, 1, 0, 1, 1, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, $ff
+solution35 !byte 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, $ff
+solution36 !byte 0, 3, 3, 4, 0, 4, 4, 5, 1, 2, 5, $ff
+solution37 !byte 3, 3, 5, 3, 3, 3, 4, 1, 0, 4, 5, 5, $ff
+solution38 !byte 0, 0, 3, 5, 5, 1, 2, 2, 3, 4, 4, 4, 5, 5, $ff
+solution39 !byte 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 4, 4, 5, $ff
+solution40 !byte 0, 0, 3, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 4, 4, 5, 3, 4, 5, 5, 5, 5, $ff

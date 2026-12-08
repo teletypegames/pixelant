@@ -1,8 +1,8 @@
 {
   "levels": [
     {
-      "picture": "pic_sun",
-      "name": "sun",
+      "picture": "pic_fish",
+      "name": "fish",
       "columns": 4,
       "box": 9,
       "seed": 1000
@@ -15,8 +15,8 @@
       "seed": 2000
     },
     {
-      "picture": "pic_fish",
-      "name": "fish",
+      "picture": "pic_sun",
+      "name": "sun",
       "columns": 4,
       "box": 9,
       "seed": 3000

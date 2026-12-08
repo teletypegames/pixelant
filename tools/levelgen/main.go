@@ -85,7 +85,7 @@ func report(levels []level) error {
 		for _, col := range lv.start.cols {
 			boxes += len(col)
 		}
-		lo, hi := target(i + 1)
+		lo, hi, cap := target(i + 1)
 		extras := fmt.Sprintf("slots %d", lv.start.nslots)
 		if lv.feat.hidden {
 			extras += " hidden"
@@ -96,8 +96,8 @@ func report(levels []level) error {
 		if lv.start.lockCol != none {
 			extras += " lock"
 		}
-		fmt.Printf("%2d %-12s blocks %3d boxes %2d cols %d seed %5d greedy %3.0f%% (aim %2.0f-%3.0f%%) random %3.0f%% solution %2d picks, %s\n",
-			i+1, lv.cfg.Name, lv.start.blocks, boxes, len(lv.start.cols), lv.seed, lv.greedy*100, lo*100, hi*100, lv.rate*100, len(lv.solution), extras)
+		fmt.Printf("%2d %-12s blocks %3d boxes %2d cols %d seed %5d greedy %3.0f%% (aim %2.0f-%3.0f%%) random %3.0f%% (max %2.0f%%) solution %2d picks, %s\n",
+			i+1, lv.cfg.Name, lv.start.blocks, boxes, len(lv.start.cols), lv.seed, lv.greedy*100, lo*100, hi*100, lv.rate*100, cap*100, len(lv.solution), extras)
 	}
 	return nil
 }
