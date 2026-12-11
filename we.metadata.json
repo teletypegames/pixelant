@@ -3,6 +3,8 @@
   "title": "PixelAnt",
   "author": "Teletype Games",
   "desc": "A colour-sorting ant puzzle for the Commodore 64: send ant crews out of their boxes in the right order, carry every block from the heap to the nest and build the hidden pixel-art picture, with few slots to spare, hidden boxes, stones and locked columns.",
+  "site": "https://git.teletypegames.org/games/pixelant",
+  "repo": "https://git.teletypegames.org/games/pixelant",
   "license": "MIT",
   "category": "game",
   "version": "0.4.0"
