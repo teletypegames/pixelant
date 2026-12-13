@@ -1,8 +1,9 @@
 package main
 
 import (
+	"git.teletypegames.org/libs/acmelib/tools/acmegen"
+
 	"fmt"
-	"hash/fnv"
 	"strings"
 )
 
@@ -133,27 +134,13 @@ func solutionsAsm(levels []level) string {
 }
 
 func groups(levels int) int {
-	return (levels + groupSize - 1) / groupSize
+	return acmegen.Groups(levels, groupSize)
 }
 
 // passwords gives every group of five levels a four-letter password; the
 // first group needs none but has one, so the table has no gap.
 func passwords(n int) []string {
-	out := make([]string, 0, n)
-	seen := map[string]bool{}
-	for g := 0; len(out) < n; g++ {
-		h := fnv.New32a()
-		fmt.Fprintf(h, "pixelant-%d", g)
-		v := h.Sum32()
-		pw := make([]byte, 4)
-		for i := range pw {
-			pw[i] = byte('A' + v%26)
-			v /= 26
-		}
-		if !seen[string(pw)] {
-			seen[string(pw)] = true
-			out = append(out, string(pw))
-		}
-	}
-	return out
+	return acmegen.Unique(n, func(g int) string {
+		return acmegen.Letters(acmegen.FNV32a(fmt.Sprintf("pixelant-%d", g)), acmegen.Upper, 4)
+	})
 }

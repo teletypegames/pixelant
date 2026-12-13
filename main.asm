@@ -6,6 +6,7 @@
 ; Screen test: -DTESTKEYS=1 -I <folder> presses the keys of <folder>/testkeys.asm
 ; (!text "gp", 0) about a second apart; a space stands for the fire button.
 
+!source "lib/acmelib/core/c64/hw.asm"
 !source "defs.asm"
 
 * = $0801
@@ -42,7 +43,7 @@ start
 
 !source "irq.asm"
 !source "mux.asm"
-!source "input.asm"
+!source "lib/acmelib/core/c64/input.asm"
 !source "sound.asm"
 !source "screen.asm"
 !source "level.asm"
