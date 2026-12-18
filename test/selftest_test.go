@@ -1,5 +1,6 @@
-// The self-test of acmelib: test/main.asm (every module) is assembled with ACME, twice
-// (the defaults and every switch on), and its routines are called one by one on an
+// The self-test of acmelib: test/main.asm (the board games' modules), test/frame.asm (the
+// Blessing frame's) and test/plus4.asm are assembled with ACME, twice
+// (the defaults and every switch on), and their routines are called one by one on an
 // emulated 6502 with the C64's chips stubbed in memory.
 package test
 
@@ -67,10 +68,16 @@ var symLine = regexp.MustCompile(`^\s*(\w+)\s*=\s*\$([0-9a-f]+)`)
 // load assembles test/main.asm with the given ACME flags and loads it.
 func load(t *testing.T, flags ...string) *prog {
 	t.Helper()
+	return loadFile(t, "test/main.asm", flags...)
+}
+
+// loadFile assembles one test program (a path from the lib's root) and loads it.
+func loadFile(t *testing.T, file string, flags ...string) *prog {
+	t.Helper()
 	dir := t.TempDir()
 	out, syms := filepath.Join(dir, "test.prg"), filepath.Join(dir, "sym.txt")
 	args := append([]string{"-f", "cbm", "-l", syms, "-o", out}, flags...)
-	cmd := exec.Command("acme", append(args, "test/main.asm")...)
+	cmd := exec.Command("acme", append(args, file)...)
 	cmd.Dir = ".."
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("acme %v: %v\n%s", flags, err, b)
